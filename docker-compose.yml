@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  wiki:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-docs-wiki
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+    volumes:
+      - ./docs:/usr/share/nginx/html/docs:ro
+      - ./build:/usr/share/nginx/html:ro
+    labels:
+      - "com.ai-docs.auto-rebuild=true"
+      - "com.ai-docs.watch-path=docs/"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  mcp-server:
+    build:
+      context: ./mcp-server
+      dockerfile: Dockerfile
+    container_name: ai-docs-mcp-server
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    volumes:
+      - ./docs:/app/docs:ro
+    environment:
+      - DOCS_PATH=/app/docs
+      - PORT=3001
+    depends_on:
+      wiki:
+        condition: service_healthy
