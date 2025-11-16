@@ -1,26 +1,21 @@
-version: '3.8'
-
 services:
   wiki:
     build:
-      context: .
+      context: ./wiki
       dockerfile: Dockerfile
     container_name: ai-docs-wiki
     ports:
       - "3000:80"
     restart: unless-stopped
-    volumes:
-      - ./docs:/usr/share/nginx/html/docs:ro
-      - ./build:/usr/share/nginx/html:ro
     labels:
       - "com.ai-docs.auto-rebuild=true"
-      - "com.ai-docs.watch-path=docs/"
+      - "com.ai-docs.watch-path=wiki/docs/"
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
-      interval: 30s
-      timeout: 5s
+      test: ["CMD", "sh", "-c", "test -f /usr/share/nginx/html/index.html"]
+      interval: 10s
+      timeout: 3s
       retries: 3
-      start_period: 10s
+      start_period: 5s
 
   mcp-server:
     build:
@@ -30,11 +25,73 @@ services:
     ports:
       - "3001:3001"
     restart: unless-stopped
+    # No file access needed - only queries ChromaDB
+    environment:
+      - PORT=3001
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      - EMBEDDING_SERVICE_URL=http://embedding-service:8001
+    depends_on:
+      chromadb:
+        condition: service_healthy
+      embedding-service:
+        condition: service_healthy
+
+  embedding-service:
+    build:
+      context: ./embedding-service
+      dockerfile: Dockerfile
+    container_name: ai-docs-embedding
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: ai-docs-chromadb
+    ports:
+      - "8000:8000"
     volumes:
-      - ./docs:/app/docs:ro
+      - chromadb-data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c", "cat < /dev/null > /dev/tcp/localhost/8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # One-time indexer - run manually to populate ChromaDB
+  indexer:
+    build:
+      context: ./indexer
+      dockerfile: Dockerfile
+    container_name: ai-docs-indexer
+    volumes:
+      - ./wiki/docs:/app/docs:ro
     environment:
       - DOCS_PATH=/app/docs
-      - PORT=3001
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      - EMBEDDING_SERVICE_URL=http://embedding-service:8001
     depends_on:
-      wiki:
+      chromadb:
         condition: service_healthy
+      embedding-service:
+        condition: service_healthy
+    command: ["python", "indexer.py"]
+    restart: "no"
+    profiles:
+      - indexing
+
+volumes:
+  chromadb-data:
+    driver: local

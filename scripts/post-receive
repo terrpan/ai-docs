@@ -29,7 +29,7 @@ echo "Timestamp: $(date '+%Y-%m-%d %H:%M:%S')"
 while read oldrev newrev refname; do
     echo "Branch: ${refname}"
     echo "Commit: ${oldrev:0:8}..${newrev:0:8}"
-    
+
     # Check if docs/ directory was modified
     if [ "${oldrev}" = "0000000000000000000000000000000000000000" ]; then
         # New branch - assume docs changed
@@ -38,28 +38,28 @@ while read oldrev newrev refname; do
         # Check diff for docs/ changes
         DOCS_CHANGED=$(git diff --name-only ${oldrev} ${newrev} | grep -q "^${DOCS_DIR}" && echo "true" || echo "false")
     fi
-    
+
     if [ "${DOCS_CHANGED}" = "true" ]; then
         echo "✓ Docs directory modified - triggering rebuild"
-        
+
         # Navigate to repo root
         cd "${REPO_DIR}"
-        
+
         # Check if Docker Compose is available
         if ! command -v docker &> /dev/null; then
             echo "✗ Error: Docker not found in PATH"
             exit 1
         fi
-        
+
         # Check if docker-compose.yml exists
         if [ ! -f "${COMPOSE_FILE}" ]; then
             echo "✗ Error: docker-compose.yml not found at ${COMPOSE_FILE}"
             exit 1
         fi
-        
+
         # Restart wiki service to trigger rebuild
         echo "Restarting ${SERVICE_NAME} service..."
-        
+
         if docker compose -f "${COMPOSE_FILE}" restart "${SERVICE_NAME}" &> /dev/null; then
             echo "✓ Service restarted successfully"
         else
@@ -72,7 +72,7 @@ while read oldrev newrev refname; do
                 exit 1
             fi
         fi
-        
+
         echo "✓ Rebuild initiated - site will be updated within 30 seconds"
     else
         echo "○ No docs/ changes detected - skipping rebuild"

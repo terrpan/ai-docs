@@ -1,0 +1,177 @@
+.visualizationContainer {
+  width: 100%;
+  max-width: 1400px;
+  margin: 2rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.radarSvg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  background: var(--ifm-background-surface-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.radarSvg :global(.blip) {
+  transition: all 0.2s ease;
+}
+
+.tooltip {
+  position: sticky;
+  top: 80px;
+  padding: 1rem;
+  background: var(--ifm-background-surface-color);
+  border: 2px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin: 0 auto;
+  max-width: 400px;
+  text-align: center;
+}
+
+.tooltip h4 {
+  margin: 0 0 0.5rem 0;
+  color: var(--ifm-heading-color);
+}
+
+.tooltip p {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.tooltipLink {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--ifm-color-primary);
+  color: white !important;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background 0.2s ease;
+}
+
+.tooltipLink:hover {
+  background: var(--ifm-color-primary-dark);
+  text-decoration: none;
+}
+
+.movementUp {
+  color: #5ba300;
+  font-weight: bold;
+}
+
+.movementDown {
+  color: #e09b96;
+  font-weight: bold;
+}
+
+.legend {
+  padding: 2rem;
+  background: var(--ifm-background-surface-color);
+  border: 2px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+}
+
+.legend h3 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  text-align: center;
+  color: var(--ifm-heading-color);
+}
+
+.quadrantLists {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+}
+
+.quadrantList h4 {
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  color: var(--ifm-heading-color);
+  border-bottom: 2px solid var(--ifm-color-emphasis-300);
+  padding-bottom: 0.5rem;
+}
+
+.ringSection {
+  margin-bottom: 1.5rem;
+}
+
+.ringSection h5 {
+  margin: 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ringSection ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.5rem 0;
+}
+
+.ringSection li {
+  margin: 0.25rem 0;
+  padding: 0.25rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.blipNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  background: var(--ifm-color-emphasis-200);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.ringSection a {
+  color: var(--ifm-link-color);
+  text-decoration: none;
+}
+
+.ringSection a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 996px) {
+  .quadrantLists {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .radarSvg {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .visualizationContainer {
+    padding: 0 0.5rem;
+  }
+
+  .legend {
+    padding: 1.5rem;
+  }
+
+  .legend h3 {
+    font-size: 1.3rem;
+  }
+
+  .tooltip {
+    max-width: 90%;
+  }
+}

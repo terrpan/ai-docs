@@ -44,6 +44,12 @@ A markdown-based wiki platform with MCP server integration for seamless document
 
    The wiki will be available at http://localhost:3000
 
+   **Note**: The sidebar is auto-generated from the docs directory structure. To regenerate it manually, run:
+
+   ```bash
+   cd wiki && node generate-sidebars.js
+   ```
+
 ### Docker Deployment
 
 1. **Build and run with Docker Compose**:
@@ -60,13 +66,28 @@ A markdown-based wiki platform with MCP server integration for seamless document
 
 ```
 ai-docs/
-├── docs/              # Markdown content (wiki pages)
-├── src/               # Custom Docusaurus components (optional)
-├── static/            # Static assets (images, files)
-├── mcp-server/        # MCP server for VS Code integration
-├── docusaurus.config.ts  # Docusaurus configuration
-├── sidebars.ts        # Sidebar navigation structure
-└── package.json       # Dependencies and scripts
+├── wiki/                     # Docusaurus wiki application
+│   ├── docs/                # Markdown content (wiki pages)
+│   ├── src/                 # Custom Docusaurus components
+│   ├── static/              # Static assets (images, files)
+│   ├── docusaurus.config.ts # Docusaurus configuration
+│   ├── sidebars.ts          # Auto-generated sidebar (do not edit manually)
+│   ├── generate-sidebars.js # Dynamic sidebar generator
+│   ├── standardize-metadata.js # Metadata standardization tool
+│   ├── fix-links.js         # Link fixing utility
+│   └── package.json         # Wiki dependencies
+├── mcp-server/              # MCP server for VS Code integration
+│   ├── src/                 # TypeScript source code
+│   └── package.json         # MCP server dependencies
+├── indexer/                 # Document indexing service
+│   ├── indexer.py           # Main indexer script
+│   └── requirements.txt     # Python dependencies
+├── embedding-service/       # Text embedding service
+│   ├── server.py            # FastAPI server
+│   └── requirements.txt     # Python dependencies
+├── docker-compose.yml       # Multi-service orchestration
+├── pnpm-workspace.yaml      # pnpm workspace configuration
+└── package.json             # Root workspace scripts
 ```
 
 ## Git-Based Content Workflow
@@ -82,14 +103,14 @@ AI-Docs uses a git-based workflow for all content changes. Simply edit markdown 
    cd ai-docs
    ```
 
-2. **Create or edit markdown** in `docs/` directory:
+2. **Create or edit markdown** in `wiki/docs/` directory:
 
    ```bash
    # Create a new guide
-   touch docs/guides/my-guide.md
-   
+   touch wiki/docs/guides/my-guide.md
+
    # Or edit existing content
-   vim docs/guides/existing-guide.md
+   vim wiki/docs/guides/existing-guide.md
    ```
 
 3. **Add required frontmatter**:
@@ -111,14 +132,16 @@ AI-Docs uses a git-based workflow for all content changes. Simply edit markdown 
 4. **Commit and push your changes**:
 
    ```bash
-   git add docs/guides/my-guide.md
+   git add wiki/docs/guides/my-guide.md
    git commit -m "Add guide for new feature"
    git push origin main
    ```
 
 5. **Automatic rebuild** (Docker deployment only):
-   - Git post-receive hook detects docs/ changes
+
+   - Git post-receive hook detects wiki/docs/ changes
    - Docker container automatically restarts
+   - Sidebar automatically regenerates
    - Site regenerates with new content
    - **Timeline**: Complete within 30 seconds
 
@@ -142,19 +165,22 @@ cp scripts/post-receive .git/hooks/post-receive
 chmod +x .git/hooks/post-receive
 ```
 
-The hook triggers on any push that modifies the `docs/` directory.
+The hook triggers on any push that modifies the `wiki/docs/` directory.
 
 ### Content Organization
 
-**Categories** (top-level sections):
+**Categories** (top-level sections - auto-generated from directory structure):
+
 - `Getting Started` - Introductory content, installation
-- `Guides` - How-to tutorials and step-by-step instructions  
+- `Guides` - How-to tutorials and step-by-step instructions
 - `Reference` - API documentation, configuration options
 - `Examples` - Code samples and templates
+- `Blogs` - Technical blog posts (separate from main docs)
 
 **File Structure**:
+
 ```
-docs/
+wiki/docs/
 ├── getting-started/
 │   ├── intro.md
 │   ├── installation.md
@@ -166,9 +192,14 @@ docs/
 ├── reference/
 │   ├── configuration.md
 │   └── mcp-tools.md
-└── examples/
-    └── basic-page.md
+├── examples/
+│   └── basic-page.md
+└── blogs/                 # Blog posts (separate plugin)
+    ├── index.md
+    └── docker-best-practices.md
 ```
+
+**Note**: The sidebar is **automatically generated** from the directory structure. Just add files to the appropriate folder and the sidebar updates automatically on build.
 
 ### Page Templates
 
@@ -176,13 +207,30 @@ Use the provided template for consistent structure:
 
 ```bash
 # Copy template for new page
-cp docs/_templates/page-template.md docs/guides/my-new-page.md
+cp wiki/docs/_templates/page-template.md wiki/docs/guides/my-new-page.md
 
 # Edit with your content
-code docs/guides/my-new-page.md
+code wiki/docs/guides/my-new-page.md
 ```
 
 The template includes all required frontmatter fields and common content sections.
+
+### Maintenance Scripts
+
+The wiki includes helpful maintenance scripts:
+
+```bash
+# Generate sidebar from directory structure
+cd wiki && node generate-sidebars.js
+
+# Standardize metadata across all files
+cd wiki && node standardize-metadata.js
+
+# Fix internal links after reorganization
+cd wiki && node fix-links.js
+```
+
+These scripts run automatically during build, but can be run manually when needed.
 
 ### Best Practices
 
@@ -202,19 +250,70 @@ See [MCP Setup Guide](docs/guides/mcp-setup.md) for instructions on connecting t
 
 ## Documentation
 
-- [Installation Guide](docs/getting-started/installation.md)
-- [Quick Start Guide](docs/getting-started/quickstart.md)
-- [Writing Markdown](docs/guides/writing-markdown.md)
-- [Git Workflow](docs/guides/git-workflow.md)
-- [MCP Tools Reference](docs/reference/mcp-tools.md)
+- [Installation Guide](wiki/docs/getting-started/installation.md)
+- [Quick Start Guide](wiki/docs/getting-started/quickstart.md)
+- [Writing Markdown](wiki/docs/guides/writing-markdown.md)
+- [Git Workflow](wiki/docs/guides/git-workflow.md)
+- [MCP Tools Reference](wiki/docs/reference/mcp-tools.md)
+
+## Architecture
+
+AI-Docs is a distributed system with multiple services:
+
+### Core Services
+
+1. **Docusaurus Wiki** (Port 3000)
+
+   - React-based static site generator
+   - Serves human-readable documentation
+
+2. **MCP Server** (Port 3001)
+
+   - Node.js + TypeScript HTTP server
+   - Provides AI-friendly API for GitHub Copilot
+   - Query-only mode (stateless)
+
+3. **ChromaDB** (Port 8000)
+
+   - Vector database for semantic search
+   - Stores 18 document embeddings
+
+4. **Embedding Service** (Port 8001)
+
+   - FastAPI + sentence-transformers
+   - Converts text to 384-dimensional vectors
+   - Model: `all-MiniLM-L6-v2`
+
+5. **Python Indexer** (One-time job)
+   - Reads markdown files
+   - Generates embeddings
+   - Populates ChromaDB
+
+### Data Flow
+
+**Indexing** (One-time):
+
+```
+Markdown Files → Indexer → Embedding Service → ChromaDB
+```
+
+**Querying** (Runtime):
+
+```
+GitHub Copilot → MCP Server → Embedding Service → ChromaDB → Results
+```
+
+For detailed architecture diagrams and service interactions, see [Architecture Overview](docs/reference/architecture.md).
 
 ## Technology Stack
 
 - **Static Site Generator**: [Docusaurus 3.x](https://docusaurus.io/)
 - **Runtime**: Node.js 20 LTS
 - **Package Manager**: pnpm 8.x
-- **Language**: TypeScript
-- **MCP Framework**: [Mastra.ai](https://mastra.ai/)
+- **Language**: TypeScript + Python
+- **MCP Protocol**: [Model Context Protocol](https://github.com/modelcontextprotocol/specification)
+- **Vector Database**: [ChromaDB](https://www.trychroma.com/)
+- **ML Model**: [sentence-transformers](https://www.sbert.net/)
 - **Containerization**: Docker with multi-stage builds
 - **Web Server**: NGINX (production)
 
