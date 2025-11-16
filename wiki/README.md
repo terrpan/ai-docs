@@ -6,46 +6,78 @@ This directory contains the Docusaurus-based wiki application for AI-Docs.
 
 ```
 wiki/
-├── docs/                    # Markdown content
-│   ├── getting-started/    # Introduction and setup
-│   ├── guides/             # How-to tutorials
-│   ├── reference/          # API and configuration docs
-│   ├── examples/           # Code samples
-│   ├── blogs/              # Blog posts
-│   ├── kubernetes/         # K8s documentation
-│   ├── docker/             # Docker documentation
-│   ├── cicd/               # CI/CD guides
-│   └── _templates/         # Page templates
-├── src/                     # Custom React components
-│   ├── components/         # Reusable components
-│   ├── css/                # Custom styles
-│   └── data/               # Static data
-├── static/                  # Static assets
-│   └── img/                # Images
-├── docusaurus.config.ts    # Docusaurus configuration
-├── sidebars.ts             # Dynamic sidebar (auto-generates at runtime)
-├── standardize-metadata.js # Metadata standardization script
-├── check-broken-links.js   # Broken link analyzer
-├── fix-links.js            # Link fixing utility (one-time use)
-├── package.json            # Dependencies
-└── tsconfig.json           # TypeScript config
+├── docs/                           # Markdown content
+│   ├── 00-about/                  # About the wiki
+│   ├── 01-onboarding/             # New engineer onboarding
+│   ├── 02-engineering/            # Architecture, languages, testing
+│   │   ├── architecture/          # Tech radar, patterns, principles
+│   │   └── languages-frameworks/  # Java, Node.js, Python, TypeScript, React
+│   ├── 03-infrastructure/         # Cloud, Kubernetes, Docker, databases
+│   │   ├── cloud/                 # AWS architecture
+│   │   ├── kubernetes/            # K8s standards and patterns
+│   │   ├── docker/                # Container guidelines
+│   │   ├── databases/             # PostgreSQL, Redis
+│   │   └── observability/         # Monitoring and logging
+│   ├── 04-security/               # Security policies
+│   ├── 05-cicd/                   # CI/CD pipelines and GitOps
+│   ├── 06-guides-and-howtos/      # Step-by-step tutorials
+│   ├── 07-reference/              # Quick reference materials
+│   ├── 08-examples/               # Code samples and templates
+│   ├── 09-blogs/                  # Technical articles
+│   ├── wiki-docs/                 # Documentation about the wiki system
+│   └── _templates/                # Page templates
+├── src/                            # Custom React components
+│   ├── components/                # Reusable components
+│   ├── css/                       # Custom styles
+│   └── data/                      # Static data
+├── static/                         # Static assets
+│   └── img/                       # Images
+├── docusaurus.config.ts           # Docusaurus configuration
+├── sidebars.ts                    # Dynamic sidebar generation
+├── standardize-metadata.js        # Metadata standardization script
+├── check-broken-links.js          # Broken link analyzer
+├── package.json                   # Dependencies
+└── tsconfig.json                  # TypeScript config
 ```
+
+### Documentation Organization
+
+The docs are organized using **numbered prefixes** (00-09) for consistent ordering:
+
+- **00-about**: Wiki overview and purpose
+- **01-onboarding**: Getting started guides for new team members
+- **02-engineering**: Architecture, programming languages, frameworks, testing
+- **03-infrastructure**: Cloud platforms, Kubernetes, Docker, databases
+- **04-security**: Security policies and best practices
+- **05-cicd**: CI/CD pipelines, GitOps workflows
+- **06-guides-and-howtos**: Practical step-by-step tutorials
+- **07-reference**: Quick reference materials and tools
+- **08-examples**: Code samples and templates
+- **09-blogs**: Technical articles and deep dives
+
+**Note**: Docusaurus automatically strips numbered prefixes from URLs:
+
+- File: `01-onboarding/engineer-onboarding.md`
+- URL: `/onboarding/engineer-onboarding`
 
 ## Adding New Content
 
 ### 1. Create a Markdown File
 
-Place your new file in the appropriate directory:
+Place your new file in the appropriate numbered directory:
 
 ```bash
-# For a guide
-touch docs/guides/my-new-guide.md
+# For an engineering guide
+touch docs/02-engineering/languages-frameworks/my-language.md
 
-# For reference documentation
-touch docs/reference/api-reference.md
+# For infrastructure documentation
+touch docs/03-infrastructure/kubernetes/my-k8s-guide.md
+
+# For a how-to guide
+touch docs/06-guides-and-howtos/my-tutorial.md
 
 # For a blog post
-touch docs/blogs/my-blog-post.md
+touch docs/09-blogs/my-blog-post.md
 ```
 
 ### 2. Add Frontmatter
@@ -100,19 +132,35 @@ The sidebar will be automatically generated from your directory structure!
 
 ## Sidebar Generation
 
-The sidebar is **automatically generated** from the `docs/` directory structure using `generate-sidebars.js`.
+The sidebar is **automatically generated** from the `docs/` directory structure at build time.
 
 ### How It Works
 
 1. Scans `docs/` directory recursively
-2. Creates categories from directories
+2. Creates categories from directories (stripping numbered prefixes)
 3. Adds documents as items
 4. Sorts by `sidebar_position` frontmatter field
-5. Generates `sidebars.ts`
+5. Builds navigation tree dynamically
+
+### URL Structure
+
+Docusaurus **strips numbered prefixes** from URLs automatically:
+
+| File Path                                   | URL                                    |
+| ------------------------------------------- | -------------------------------------- |
+| `02-engineering/sdlc.md`                    | `/engineering/sdlc`                    |
+| `03-infrastructure/kubernetes/overview.md`  | `/infrastructure/kubernetes/overview`  |
+| `02-engineering/architecture/tech-radar.md` | `/engineering/architecture/tech-radar` |
+
+This provides:
+
+- ✅ **Ordering control** via numbered prefixes in filesystem
+- ✅ **Clean URLs** without numbers for users
+- ✅ **Logical grouping** in directory structure
 
 ### Controlling Sidebar
 
-**Position**: Use `sidebar_position` in frontmatter (lower numbers appear first)
+**Position**: Use `sidebar_position` in frontmatter (lower numbers appear first within a category)
 
 ```markdown
 ---
@@ -130,13 +178,7 @@ sidebar_hidden: true
 ---
 ```
 
-**Manual regeneration** (if needed):
-
-```bash
-node generate-sidebars.js
-```
-
-**Important**: Do not edit `sidebars.ts` manually - your changes will be overwritten!
+**Important**: The numbered directory prefixes control top-level ordering. Within each directory, use `sidebar_position` for fine-grained control.
 
 ## Metadata Standardization
 
@@ -154,48 +196,48 @@ This ensures:
 - Descriptions exist
 - Categories are set correctly
 
-## Link Fixing
+## Internal Links
 
-After moving files or reorganizing, fix internal links:
+When creating internal links in markdown files:
 
-```bash
-node fix-links.js
+**Use absolute paths without numbered prefixes:**
+
+```markdown
+<!-- ✅ Correct -->
+
+[Tech Radar](/engineering/architecture/tech-radar)
+[Kubernetes Guide](/infrastructure/kubernetes/overview)
+[PostgreSQL Setup](/infrastructure/databases/postgresql)
+
+<!-- ❌ Incorrect -->
+
+[Tech Radar](/02-engineering/architecture/tech-radar)
+[Kubernetes Guide](../kubernetes/overview.md)
 ```
 
-This updates:
-
-- Relative paths to absolute paths
-- Removes `.md` extensions
-- Updates blog links to use `/blogs/` prefix
+**Important**: Always use the URL path (without numbered prefixes), not the file path.
 
 ## Blog Posts
 
-Blog posts are in `docs/blogs/` but use a separate Docusaurus plugin.
+Blog posts are in `docs/09-blogs/` and are treated as regular documentation pages.
+
+**URL**: Blog posts are accessible at `/blogs/` (numbered prefix stripped)
 
 ### Blog Frontmatter
 
 ```markdown
 ---
-slug: my-post # URL slug
 title: Post Title # Display title
 description: Brief summary # Meta description
-date: 2025-11-16 # Publication date (YYYY-MM-DD)
-authors: # Author info
-  - name: Author Name
-    title: Job Title
-    url: https://... # Optional
-    image_url: https://... # Optional
-tags: [tag1, tag2] # Categories/topics
+sidebar_position: 1 # Order in sidebar
+category: Blogs # Category classification
+tags: [tag1, tag2, tag3] # Topics
 ---
 ```
 
-### Blog Features
+### Blog Organization
 
-- Pagination
-- RSS feed
-- Reading time estimation
-- Archive pages
-- Tag filtering
+Blogs appear in the main navigation at `/blogs/` and include technical articles, deep dives, and case studies. Use descriptive titles and comprehensive tags for discoverability.
 
 ## Custom Components
 
@@ -322,11 +364,12 @@ Automated deployments trigger on push to `main`:
 ### Sidebar not updating
 
 ```bash
-# Manually regenerate
-node generate-sidebars.js
-
-# Clear cache
+# Clear Docusaurus cache
 pnpm clear
+
+# Rebuild from scratch
+rm -rf .docusaurus build
+pnpm build
 ```
 
 ### Broken links
@@ -334,19 +377,24 @@ pnpm clear
 **Check for broken links:**
 
 ```bash
-pnpm check-links
+pnpm build 2>&1 | grep "Broken link"
 ```
 
-This shows all missing pages organized by category and source. These are warnings only - the build succeeds with `onBrokenLinks: "warn"` in the config.
+This shows all missing pages. These are warnings only - the build succeeds with `onBrokenLinks: "warn"` in the config.
 
-**Fix broken links (if needed):**
+**Common causes:**
 
-```bash
-# One-time fix for link format issues
-node fix-links.js
-```
+1. Using numbered prefixes in links (e.g., `/02-engineering/` instead of `/engineering/`)
+2. Referencing pages that don't exist yet
+3. Using `.md` extensions in links
 
-**Note:** Most "broken links" are just placeholders for pages not yet created. Create the most-referenced pages first to improve documentation completeness.
+**Fix broken links:**
+
+- Use absolute paths without numbered prefixes
+- Remove `.md` extensions from links
+- Create missing pages or remove references
+
+**Note:** Most "broken links" are placeholders for pages not yet created. Create the most-referenced pages first to improve documentation completeness.
 
 ### Metadata errors
 
@@ -368,15 +416,14 @@ pnpm install
 
 ## Scripts Reference
 
-| Script                         | Description                   |
-| ------------------------------ | ----------------------------- |
-| `pnpm start`                   | Start dev server              |
-| `pnpm build`                   | Build for production          |
-| `pnpm serve`                   | Preview production build      |
-| `pnpm clear`                   | Clear Docusaurus cache        |
-| `pnpm check-links`             | Analyze broken links          |
-| `node standardize-metadata.js` | Fix metadata                  |
-| `node fix-links.js`            | Fix internal links (one-time) |
+| Script                         | Description                      |
+| ------------------------------ | -------------------------------- |
+| `pnpm start`                   | Start dev server (port 3000)     |
+| `pnpm build`                   | Build for production             |
+| `pnpm serve`                   | Preview production build         |
+| `pnpm clear`                   | Clear Docusaurus cache           |
+| `node standardize-metadata.js` | Standardize frontmatter metadata |
+| `node check-broken-links.js`   | Analyze broken links             |
 
 ## Learn More
 
