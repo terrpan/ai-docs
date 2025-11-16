@@ -1,6 +1,6 @@
 # AI-Docs
 
-A markdown-based wiki platform with MCP server integration for seamless documentation access through GitHub Copilot in VS Code.
+A playground markdown-based wiki platform with MCP server integration for seamless documentation access through GitHub Copilot in VS Code.
 
 ## Features
 
@@ -43,12 +43,6 @@ A markdown-based wiki platform with MCP server integration for seamless document
    ```
 
    The wiki will be available at http://localhost:3000
-
-   **Note**: The sidebar is auto-generated from the docs directory structure. To regenerate it manually, run:
-
-   ```bash
-   cd wiki && node generate-sidebars.js
-   ```
 
 ### Docker Deployment
 
@@ -169,37 +163,56 @@ The hook triggers on any push that modifies the `wiki/docs/` directory.
 
 ### Content Organization
 
-**Categories** (top-level sections - auto-generated from directory structure):
+**Categories** (top-level sections):
 
-- `Getting Started` - Introductory content, installation
+- `Wiki Docs` - Documentation about using this wiki (installation, writing, workflow)
 - `Guides` - How-to tutorials and step-by-step instructions
-- `Reference` - API documentation, configuration options
+- `Reference` - API documentation, architecture, configuration
 - `Examples` - Code samples and templates
-- `Blogs` - Technical blog posts (separate from main docs)
+- `Blogs` - Technical blog posts and articles
+- `CI/CD` - Pipeline, GitOps, and deployment workflows
+- `Cloud` - Cloud architecture and AWS patterns
+- `Docker` - Container best practices and optimization
+- `Engineering` - Java guidelines, SDLC processes
+- `Kubernetes` - K8s deployment patterns and best practices
+- `Observability` - Monitoring, logging, and tracing
+- `Onboarding` - Engineer onboarding materials
+- `Security` - Security best practices and guidelines
+- `Tech Radar` - Technology adoption and recommendations
 
 **File Structure**:
 
 ```
 wiki/docs/
-├── getting-started/
+├── wiki-docs/            # Documentation about this wiki
 │   ├── intro.md
 │   ├── installation.md
-│   └── quickstart.md
-├── guides/
+│   ├── quickstart.md
 │   ├── writing-markdown.md
 │   ├── git-workflow.md
-│   └── mcp-setup.md
-├── reference/
-│   ├── configuration.md
+│   └── frontmatter-guide.md
+├── guides/               # How-to guides
+│   ├── mcp-setup.md
+│   └── docker-deploy.md
+├── reference/            # Technical reference
+│   ├── architecture.md
 │   └── mcp-tools.md
-├── examples/
-│   └── basic-page.md
-└── blogs/                 # Blog posts (separate plugin)
-    ├── index.md
-    └── docker-best-practices.md
+├── examples/             # Examples
+│   ├── basic-page.md
+│   └── advanced.md
+├── blogs/                # Blog posts
+│   ├── index.md
+│   └── docker-best-practices.md
+├── cicd/                 # CI/CD documentation
+├── cloud/                # Cloud architecture
+├── docker/               # Docker guides
+├── engineering/          # Engineering practices
+├── kubernetes/           # Kubernetes guides
+├── observability/        # Observability guides
+├── onboarding/           # Onboarding materials
+├── security/             # Security documentation
+└── tech-radar/           # Tech Radar
 ```
-
-**Note**: The sidebar is **automatically generated** from the directory structure. Just add files to the appropriate folder and the sidebar updates automatically on build.
 
 ### Page Templates
 
@@ -220,17 +233,15 @@ The template includes all required frontmatter fields and common content section
 The wiki includes helpful maintenance scripts:
 
 ```bash
-# Generate sidebar from directory structure
-cd wiki && node generate-sidebars.js
-
 # Standardize metadata across all files
 cd wiki && node standardize-metadata.js
 
 # Fix internal links after reorganization
 cd wiki && node fix-links.js
-```
 
-These scripts run automatically during build, but can be run manually when needed.
+# Check for broken links
+cd wiki && node check-broken-links.js
+```
 
 ### Best Practices
 
@@ -242,19 +253,22 @@ These scripts run automatically during build, but can be run manually when neede
 - **Atomic commits**: One logical change per commit
 - **Clear commit messages**: Describe what and why
 
-For detailed instructions, see [Git Workflow Guide](docs/guides/git-workflow.md) and [Frontmatter Guide](docs/guides/frontmatter-guide.md)
+For detailed instructions, see [Git Workflow Guide](wiki/docs/wiki-docs/git-workflow.md) and [Frontmatter Guide](wiki/docs/wiki-docs/frontmatter-guide.md)
 
 ## MCP Server Integration
 
-See [MCP Setup Guide](docs/guides/mcp-setup.md) for instructions on connecting the MCP server to VS Code and GitHub Copilot.
+See [MCP Setup Guide](wiki/docs/guides/mcp-setup.md) for instructions on connecting the MCP server to VS Code and GitHub Copilot.
 
 ## Documentation
 
-- [Installation Guide](wiki/docs/getting-started/installation.md)
-- [Quick Start Guide](wiki/docs/getting-started/quickstart.md)
-- [Writing Markdown](wiki/docs/guides/writing-markdown.md)
-- [Git Workflow](wiki/docs/guides/git-workflow.md)
+- [Installation Guide](wiki/docs/wiki-docs/installation.md)
+- [Quick Start Guide](wiki/docs/wiki-docs/quickstart.md)
+- [Writing Markdown](wiki/docs/wiki-docs/writing-markdown.md)
+- [Git Workflow](wiki/docs/wiki-docs/git-workflow.md)
+- [Frontmatter Guide](wiki/docs/wiki-docs/frontmatter-guide.md)
+- [MCP Setup Guide](wiki/docs/guides/mcp-setup.md)
 - [MCP Tools Reference](wiki/docs/reference/mcp-tools.md)
+- [Architecture Overview](wiki/docs/reference/architecture.md)
 
 ## Architecture
 
@@ -276,7 +290,7 @@ AI-Docs is a distributed system with multiple services:
 3. **ChromaDB** (Port 8000)
 
    - Vector database for semantic search
-   - Stores 18 document embeddings
+   - Stores 518 chunk embeddings (42 articles)
 
 4. **Embedding Service** (Port 8001)
 
@@ -303,7 +317,7 @@ Markdown Files → Indexer → Embedding Service → ChromaDB
 GitHub Copilot → MCP Server → Embedding Service → ChromaDB → Results
 ```
 
-For detailed architecture diagrams and service interactions, see [Architecture Overview](docs/reference/architecture.md).
+For detailed architecture diagrams and service interactions, see [Architecture Overview](wiki/docs/reference/architecture.md).
 
 ## Technology Stack
 
