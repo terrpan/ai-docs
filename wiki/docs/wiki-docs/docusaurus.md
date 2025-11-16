@@ -187,8 +187,8 @@ Use tabs for multi-option content. Import the required components and create tab
 Internal links (to other docs):
 
 ```markdown
-[Getting Started](/getting-started/intro.md)
-[Installation Guide](/docs/getting-started/installation)
+[Getting Started](/wiki-docs/intro)
+[Installation Guide](/wiki-docs/installation)
 ```
 
 External links:
@@ -610,4 +610,4 @@ pnpm start -- --port 3001
 
 - [Writing Markdown](/wiki-docs/writing-markdown.md)
 - [Configuration Reference](./configuration)
-- [Docker Deployment](/guides/docker-deploy.md)
+- [Docker Deployment](/guides-and-howtos/docker-deploy)

@@ -1,30 +1,64 @@
 ---
-title: AI-Docs Wiki
-description: ''
-sidebar_position: 999
+title: Engineering Wiki
+description: "Engineering standards, best practices, and documentation"
+sidebar_position: 0
 category: General
 tags: []
 slug: /
 ---
 
-# Welcome to AI-Docs
+# Engineering Wiki
 
-AI-Docs is a Markdown-based wiki platform powered by Docusaurus and the Model Context Protocol (MCP).
+Central knowledge repository for engineering standards, best practices, and documentation.
 
-## Quick Links
+## Quick Navigation
 
-- [Introduction](/getting-started/intro) - Learn about AI-Docs
-- [Installation](/getting-started/installation) - Get started with AI-Docs
-- [Quick Start](/getting-started/quickstart) - Start using AI-Docs immediately
+### 🚀 [Onboarding](/onboarding/)
 
-## Features
+Getting started guides for new engineers
 
-- 📝 **Markdown-First** - Write documentation in plain Markdown
-- 🔍 **Powerful Search** - Full-text search with local indexing
-- 🤖 **MCP Integration** - Connect with AI tools via Model Context Protocol
-- 🐳 **Docker Ready** - Deploy anywhere with Docker containers
-- 🎨 **Customizable** - Extend with Docusaurus plugins and themes
+### 🏗️ [Engineering](/engineering/)
 
-## Getting Started
+Architecture, languages, frameworks, and testing
 
-Start by reading the [Introduction](/getting-started/intro) to understand how AI-Docs works, then follow the [Installation Guide](/getting-started/installation) to set up your own instance.
+### ☁️ [Infrastructure](/infrastructure/)
+
+Cloud, Kubernetes, Docker, databases, observability
+
+### 🔒 [Security](/security/)
+
+Security policies and best practices
+
+### 🔄 [CI/CD](/cicd/)
+
+Pipeline standards and GitOps workflows
+
+### 📚 [Guides & How-Tos](/guides-and-howtos/)
+
+Step-by-step tutorials and playbooks
+
+### 📖 [Reference](/reference/)
+
+Quick reference materials and tools
+
+### 💡 [Examples](/examples/)
+
+Code samples and templates
+
+### ✍️ [Blogs](/blogs/)
+
+Technical articles and deep dives
+
+## Key Resources
+
+- **[Technology Radar](/engineering/architecture/tech-radar)** - Approved technologies (ADOPT/TRIAL/ASSESS/HOLD)
+- **[SDLC](/engineering/sdlc)** - Software development lifecycle standards
+- **[Testing](/engineering/testing)** - TDD and testing practices
+- **[Wiki Documentation](/wiki-docs/intro)** - How to use and contribute to this wiki
+
+## Tech Stack Highlights
+
+- **Languages**: Java 21 LTS, Node.js 18 LTS, TypeScript 5.x, Python 3.11+, React 18
+- **Infrastructure**: AWS (EKS, RDS, ElastiCache), Kubernetes 1.28+, Docker 24+
+- **Databases**: PostgreSQL 15+, Redis 7+
+- **CI/CD**: GitHub Actions, ArgoCD, Helm 3

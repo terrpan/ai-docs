@@ -244,7 +244,7 @@ Planned search improvements:
 
 If search isn't working:
 
-1. Check the [Installation Guide](/getting-started/installation.md) - Make sure the site is properly set up
+1. Check the [Installation Guide](/wiki-docs/installation) - Make sure the site is properly set up
 2. Try the sidebar - Browse categories manually
 3. Check [Configuration](/wiki-docs/configuration.md) - Verify search is enabled
 4. Report issues - Contact your site administrator

@@ -60,7 +60,14 @@ function getMarkdownFiles(dir: string, baseDir: string = DOCS_DIR): any[] {
       const metadata = getFileMetadata(fullPath);
       if (metadata.hidden) continue;
 
-      const docId = relativePath.replace(/\.md$/, '').replace(/\\/g, '/');
+      // Docusaurus strips numbered prefixes (00-, 01-, etc.) from document IDs
+      // So we need to do the same when building sidebar references
+      let docId = relativePath.replace(/\.md$/, '').replace(/\\/g, '/');
+
+      // Strip numbered prefixes from each path segment
+      docId = docId.split('/').map(segment => {
+        return segment.replace(/^\d{2}-/, '');
+      }).join('/');
 
       items.push({
         type: 'doc',

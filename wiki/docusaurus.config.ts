@@ -91,7 +91,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          to: '/tech-radar/interactive',
+          to: '/engineering/architecture/interactive',
           label: 'Tech Radar',
           position: 'left',
         },
@@ -110,7 +110,7 @@ const config: Config = {
           items: [
             {
               label: 'Getting Started',
-              to: '/getting-started/intro',
+              to: '/wiki-docs/intro',
             },
             {
               label: 'Wiki Documentation',
