@@ -1,0 +1,1 @@
+{"version":3,"file":"get-categories.d.ts","sourceRoot":"","sources":["../../src/tools/get-categories.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,cAAc,EAAE,MAAM,8BAA8B,CAAC;AAC9D,OAAO,EAAE,YAAY,EAAE,qBAAqB,EAAE,MAAM,2BAA2B,CAAC;AAEhF;;;GAGG;AAEH,MAAM,WAAW,mBAAmB;CAEnC;AAED,wBAAsB,aAAa,CACjC,OAAO,EAAE,mBAAmB,EAC5B,WAAW,EAAE,cAAc,GAC1B,OAAO,CAAC,YAAY,CAAC,qBAAqB,CAAC,CAAC,CAgB9C"}

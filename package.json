@@ -1,0 +1,29 @@
+{
+  "name": "ai-docs",
+  "version": "0.1.0",
+  "description": "AI-Docs - A markdown wiki platform with MCP server integration for GitHub Copilot",
+  "private": true,
+  "workspaces": [
+    "wiki",
+    "mcp-server",
+    "indexer",
+    "embedding-service"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter @ai-docs/wiki dev",
+    "build": "pnpm --filter @ai-docs/wiki build",
+    "start": "pnpm --filter @ai-docs/wiki start",
+    "serve": "pnpm --filter @ai-docs/wiki serve",
+    "build:mcp": "pnpm --filter @ai-docs/mcp-server build",
+    "dev:mcp": "pnpm --filter @ai-docs/mcp-server dev"
+  },
+  "keywords": [
+    "wiki",
+    "documentation",
+    "markdown",
+    "mcp",
+    "docusaurus"
+  ],
+  "author": "",
+  "license": "MIT"
+}
